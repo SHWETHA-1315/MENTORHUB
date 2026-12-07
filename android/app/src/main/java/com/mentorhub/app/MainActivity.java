@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     private static final int PURPLE = Color.rgb(99, 87, 217);
     private static final int BG = Color.rgb(246, 247, 251);
     private static final int LINE = Color.rgb(232, 234, 242);
+    private static final int GREEN = Color.rgb(37, 167, 122);
     private SharedPreferences prefs;
     private LinearLayout root;
     private String page = "home";
@@ -75,29 +76,58 @@ public class MainActivity extends Activity {
     private void showLogin() {
         installRoot();
         ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, -1));
         LinearLayout body = column();
-        body.setPadding(dp(23), dp(38), dp(23), dp(28));
+        body.setPadding(dp(23), dp(24), dp(23), dp(26));
         scroll.addView(body);
-        TextView logo = text("m  mentorhub", 23, INK, true);
-        logo.setPadding(0, 0, 0, dp(52));
-        body.addView(logo);
-        TextView badge = text("YOUR JOURNEY, YOUR PACE", 10, PURPLE, true);
-        body.addView(badge);
-        TextView headline = text("Your dream deserves\na real plan.", 31, INK, true);
-        headline.setPadding(0, dp(13), 0, dp(10));
-        body.addView(headline);
-        TextView intro = text("Build a practical roadmap, learn at your pace, and keep moving with a mentor in your corner.", 15, MUTED, false);
-        intro.setLineSpacing(dp(4), 1f);
+
+        LinearLayout brandRow = row();
+        brandRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView mark = text("m", 21, Color.WHITE, true);
+        mark.setGravity(Gravity.CENTER);
+        mark.setBackground(round(PURPLE, 12));
+        brandRow.addView(mark, new LinearLayout.LayoutParams(dp(38), dp(38)));
+        TextView logo = text("mentorhub", 20, INK, true);
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(-2, -2);
+        logoLp.setMargins(dp(10), 0, 0, 0);
+        brandRow.addView(logo, logoLp);
+        body.addView(brandRow);
+        body.addView(space(38));
+
+        addText(body, "YOUR JOURNEY, YOUR PACE", 10, PURPLE, 4, 0, 0, 7, true);
+        addText(body, "Your dream\ndeserves a real plan.", 31, INK, 4, 0, 0, 8, true);
+        TextView intro = text("A calm, practical mentor for the goals you care about — built around your time, interests and budget.", 14, MUTED, false);
+        intro.setLineSpacing(dp(3), 1f);
         body.addView(intro);
-        LinearLayout panel = card(body, "Start with your goal", "Your profile, schedule, and interests shape a plan that fits your real life.");
-        addButton(panel, "Continue with Google · Demo", true, () -> {
+        body.addView(space(26));
+
+        LinearLayout journey = card(body, "One clear step at a time.", "Personal roadmap  ·  Daily rhythm  ·  Real progress");
+        addText(journey, "YOUR NEXT CHAPTER", 9, MUTED, 5, 0, 0, 4, true);
+        LinearLayout stages = row();
+        stages.setGravity(Gravity.CENTER_VERTICAL);
+        stages.setPadding(0, dp(8), 0, dp(5));
+        String[] labels = {"Discover", "Plan", "Grow"};
+        for (int i = 0; i < labels.length; i++) {
+            LinearLayout stage = column();
+            stage.setGravity(Gravity.CENTER);
+            TextView dot = text(i == 0 ? "1" : String.valueOf(i + 1), 11, i == 0 ? Color.WHITE : PURPLE, true);
+            dot.setGravity(Gravity.CENTER);
+            dot.setBackground(round(i == 0 ? PURPLE : 0xFFEFEDFF, 30));
+            stage.addView(dot, new LinearLayout.LayoutParams(dp(30), dp(30)));
+            addText(stage, labels[i], 10, MUTED, 5, 0, 0, 0);
+            stages.addView(stage, new LinearLayout.LayoutParams(0, -2, 1));
+        }
+        journey.addView(stages);
+        body.addView(space(22));
+        addButton(body, "Continue with Google · Demo", true, () -> {
             prefs.edit().putBoolean("signedIn", true).putString("name", prefs.getString("name", "Vishnu")).apply();
             showEntry();
         });
-        addText(panel, "Demo sign-in saves progress only on this device. Real Google authentication is not connected yet.", 10, MUTED, 10, 4, 4, 0);
-        body.addView(space(8));
-        TextView privacy = text("Your answers are stored locally on this device in this preview.", 10, MUTED, false);
+        addText(body, "Demo sign-in keeps your progress on this device. Real Google authentication is not connected yet.", 10, MUTED, 10, 5, 5, 0);
+        body.addView(space(15));
+        TextView privacy = text("A mentor in your corner, from day one.", 12, PURPLE, true);
+        privacy.setGravity(Gravity.CENTER);
         body.addView(privacy);
     }
 
@@ -240,42 +270,67 @@ public class MainActivity extends Activity {
     private void showDashboard(String selectedPage) {
         page = selectedPage;
         installRoot();
+
         LinearLayout top = row();
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.setPadding(dp(17), dp(11), dp(17), dp(10));
-        root.addView(top, new LinearLayout.LayoutParams(-1, dp(58)));
-        TextView brand = text("m", 19, Color.WHITE, true);
-        brand.setGravity(Gravity.CENTER);
-        brand.setBackground(round(PURPLE, 12));
-        top.addView(brand, new LinearLayout.LayoutParams(dp(34), dp(34)));
-        TextView title = text(pageTitle(selectedPage), 15, INK, true);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1);
-        tlp.setMargins(dp(10), 0, 0, 0); top.addView(title, tlp);
-        TextView avatar = text(initials(prefs.getString("name", "M")), 10, PURPLE, true);
+        top.setPadding(dp(20), dp(10), dp(20), dp(7));
+        root.addView(top, new LinearLayout.LayoutParams(-1, dp(68)));
+        if (selectedPage.equals("home")) {
+            LinearLayout greeting = column();
+            TextView title = text("Good evening, " + prefs.getString("name", "Vishnu"), 17, INK, true);
+            greeting.addView(title);
+            TextView sub = text("Small steps add up.", 11, MUTED, false);
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
+            slp.topMargin = dp(2);
+            greeting.addView(sub, slp);
+            top.addView(greeting, new LinearLayout.LayoutParams(0, -2, 1));
+        } else {
+            TextView brand = text("m", 18, Color.WHITE, true);
+            brand.setGravity(Gravity.CENTER);
+            brand.setBackground(round(PURPLE, 12));
+            top.addView(brand, new LinearLayout.LayoutParams(dp(36), dp(36)));
+            TextView title = text(pageTitle(selectedPage), 15, INK, true);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1);
+            tlp.setMargins(dp(10), 0, 0, 0);
+            top.addView(title, tlp);
+        }
+        TextView avatar = text(initials(prefs.getString("name", "V")), 12, PURPLE, true);
         avatar.setGravity(Gravity.CENTER);
-        avatar.setBackground(round(0xFFE9E6FF, 30));
-        top.addView(avatar, new LinearLayout.LayoutParams(dp(34), dp(34)));
+        avatar.setBackground(round(0xFFEFEDFF, 30));
+        top.addView(avatar, new LinearLayout.LayoutParams(dp(40), dp(40)));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(false);
+        scroll.setClipToPadding(false);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         LinearLayout content = column();
-        content.setPadding(dp(15), dp(5), dp(15), dp(16));
+        content.setPadding(dp(19), dp(4), dp(19), dp(16));
         scroll.addView(content);
         renderPage(selectedPage, content);
 
         LinearLayout nav = row();
-        nav.setBackgroundColor(Color.WHITE);
         nav.setGravity(Gravity.CENTER);
-        nav.setElevation(dp(8));
-        root.addView(nav, new LinearLayout.LayoutParams(-1, dp(58)));
+        nav.setPadding(dp(8), dp(7), dp(8), dp(7));
+        nav.setBackground(round(Color.WHITE, 18, LINE));
+        nav.setElevation(dp(2));
+        LinearLayout.LayoutParams navLp = new LinearLayout.LayoutParams(-1, dp(62));
+        navLp.setMargins(dp(15), dp(4), dp(15), dp(9));
+        root.addView(nav, navLp);
         String[] labels = {"Home", "Roadmap", "Learn", "Coach", "More"};
         String[] pages = {"home", "roadmap", "learning", "coach", "more"};
         for (int i = 0; i < labels.length; i++) {
             final String dest = pages[i];
-            Button b = button(labels[i], selectedPage.equals(dest) || (selectedPage.equals("companion") && dest.equals("more")) || (selectedPage.equals("profile") && dest.equals("more")));
+            boolean active = selectedPage.equals(dest)
+                    || ((selectedPage.equals("companion") || selectedPage.equals("profile")
+                    || selectedPage.equals("rewards") || selectedPage.equals("planner")
+                    || selectedPage.equals("opportunities") || selectedPage.equals("prediction")
+                    || selectedPage.equals("twin")) && dest.equals("more"));
+            Button b = button(labels[i], active);
             b.setTextSize(9);
-            nav.addView(b, new LinearLayout.LayoutParams(0, dp(49), 1));
+            b.setMinHeight(0);
+            b.setMinimumHeight(0);
+            b.setPadding(dp(2), 0, dp(2), 0);
+            nav.addView(b, new LinearLayout.LayoutParams(0, dp(43), 1));
             b.setOnClickListener(v -> showDashboard(dest));
         }
     }
@@ -315,23 +370,54 @@ public class MainActivity extends Activity {
     }
 
     private void renderHome(LinearLayout c) {
-        addText(c, "GOOD AFTERNOON, " + prefs.getString("name", "LEARNER").toUpperCase(Locale.ROOT) + "  ✦", 9, PURPLE, 4, 2, 0, 0);
-        addText(c, "Your dream deserves a practical next step.", 22, INK, 4, 0, 0, 4, true);
-        LinearLayout hero = card(c, prefs.getString("goal", "Your goal"), "A " + prefs.getString("targetYears", "4") + "-year plan shaped around your routine and learning preferences.");
+        addText(c, "YOUR NORTH STAR", 9, 0xFFD8D4FF, 9, 1, 1, 5, true);
+        LinearLayout hero = column();
+        hero.setPadding(dp(19), dp(18), dp(19), dp(17));
+        hero.setBackground(round(PURPLE, 22));
+        LinearLayout.LayoutParams heroLp = fullHeight(-2);
+        heroLp.setMargins(0, dp(2), 0, dp(10));
+        c.addView(hero, heroLp);
+        TextView goal = text(prefs.getString("goal", "Your goal"), 21, Color.WHITE, true);
+        goal.setLineSpacing(dp(2), 1f);
+        hero.addView(goal);
+        addText(hero, prefs.getString("targetYears", "4") + "-year roadmap  ·  Built around your real routine", 11, 0xFFD8D4FF, 8, 0, 0, 0);
+        ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100);
+        progress.setProgress(Math.min(95, 31 + doneCount() * 3));
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
+        progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF978FE8));
+        LinearLayout.LayoutParams progressLp = fullHeight(dp(8));
+        progressLp.topMargin = dp(13);
+        hero.addView(progress, progressLp);
+        LinearLayout progressInfo = row();
+        progressInfo.setGravity(Gravity.CENTER_VERTICAL);
+        progressInfo.setPadding(0, dp(7), 0, 0);
+        progressInfo.addView(text("Roadmap progress", 10, 0xFFD8D4FF, false), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView percent = text(Math.min(95, 31 + doneCount() * 3) + "%", 11, Color.WHITE, true);
+        progressInfo.addView(percent);
+        hero.addView(progressInfo);
         addButton(hero, "Open my roadmap  →", true, () -> showDashboard("roadmap"));
-        LinearLayout stats = card(c, "Your starting point", "Your plan is personal and can change as life changes.");
-        addText(stats, "Weekly focus time   " + prefs.getString("weeklyHours", "8") + " hours", 13, INK, 8, 0, 0, 0);
-        addText(stats, "Actions completed   " + doneCount(), 13, INK, 8, 0, 0, 0);
-        addText(stats, "Current milestone   " + currentLevel(), 13, INK, 8, 0, 0, 0);
-        LinearLayout daily = card(c, "Today’s practical steps", "Mark each action after you complete it.");
-        addTaskCheck(daily, "30 focused minutes on " + shortGoal(), "task_learn");
+        hero.getChildAt(hero.getChildCount() - 1).setBackground(round(Color.WHITE, 13));
+        ((Button) hero.getChildAt(hero.getChildCount() - 1)).setTextColor(PURPLE);
+
+        addText(c, "Today, at your pace", 16, INK, 4, 1, 0, 3, true);
+        LinearLayout daily = card(c, "6:30 PM  ·  35 MIN", "A short, focused session that fits after your classes and travel.");
+        addText(daily, "Practice one skill for " + shortGoal(), 14, INK, 7, 0, 0, 4, true);
+        addTaskCheck(daily, "Practice for 30 focused minutes", "task_learn");
         addTaskCheck(daily, "Review one lesson and write a question", "task_review");
-        addTaskCheck(daily, "Take one small action toward your next milestone", "task_action");
-        LinearLayout mentor = card(c, "A note from your mentor", motivation());
+        addTaskCheck(daily, "Take one small step toward your next milestone", "task_action");
+
+        LinearLayout milestone = card(c, "✦  " + currentLevel(), doneCount() + " actions recorded  ·  " + Math.min(100, doneCount() * 20) + "% to the next milestone");
+        addText(milestone, "Your star grows with steady effort.", 10, MUTED, 4, 0, 0, 0);
+
+        LinearLayout mentor = card(c, "A good next step", motivation());
         addButton(mentor, "Talk it through  →", false, () -> showDashboard("companion"));
-        addModuleTile(c, "Resource planner", "Plan savings and learning resources", "planner");
-        addModuleTile(c, "Opportunity center", "Find internships, hackathons, and projects", "opportunities");
-        addModuleTile(c, "Goal prediction", "See the factors shaping your progress estimate", "prediction");
+
+        LinearLayout modules = card(c, "Keep building your plan", "Your other MentorHub tools are ready when you need them.");
+        addButton(modules, "Resource planner", false, () -> showDashboard("planner"));
+        addButton(modules, "Find opportunities", false, () -> showDashboard("opportunities"));
+        addButton(modules, "Goal progress & prediction", false, () -> showDashboard("prediction"));
+        addButton(modules, "Explore all modules", false, () -> showDashboard("more"));
     }
 
     private void renderMore(LinearLayout c) {
@@ -346,39 +432,49 @@ public class MainActivity extends Activity {
     }
 
     private void renderRoadmap(LinearLayout c) {
-        addHeading(c, "A roadmap that can flex with real life.", "Steps are organized from your goal and target timeline.");
-        LinearLayout intro = card(c, prefs.getString("goal", "Your goal"), prefs.getString("targetYears", "4") + "-year target  ·  " + prefs.getString("weeklyHours", "8") + " weekly focus hours");
-        LinearLayout modes = row();
-        intro.addView(modes);
+        addHeading(c, "Your " + prefs.getString("targetYears", "4") + "-year roadmap", "A practical plan built from your goal, current year and available time.");
+        LinearLayout scale = row();
+        scale.setPadding(dp(4), dp(4), dp(4), dp(4));
+        scale.setBackground(round(Color.WHITE, 14, LINE));
+        c.addView(scale, fullHeight(dp(42)));
         for (String mode : new String[]{"Year", "Semester", "Month", "Today"}) {
             Button b = button(mode, roadmapMode.equals(mode));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), 1);
-            lp.setMargins(dp(2), dp(8), dp(2), 0); modes.addView(b, lp);
+            b.setTextSize(10);
+            b.setPadding(dp(2), 0, dp(2), 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(34), 1);
+            lp.setMargins(dp(2), 0, dp(2), 0);
+            scale.addView(b, lp);
             b.setOnClickListener(v -> { roadmapMode = mode; showDashboard("roadmap"); });
         }
+
         int years = Math.max(1, Math.min(8, parseInt(prefs.getString("targetYears", "4"), 4)));
         int shown = roadmapMode.equals("Year") ? years : 1;
         for (int y = 1; y <= shown; y++) {
             final int year = y;
-            LinearLayout card = card(c, "Year " + y + "  ·  " + stageName(y, years), stageDescription(y, years));
-            if (roadmapMode.equals("Semester")) {
-                addTaskCheck(card, "Semester " + ((doneCount() % 2) + 1) + ": study the core subjects and ask for feedback", "roadmap_sem_" + y);
-                addTaskCheck(card, "Complete one small practical project linked to your goal", "roadmap_project_" + y);
+            LinearLayout yearCard = card(c, "YEAR " + y + "  ·  " + stageName(y, years),
+                    roadmapMode.equals("Year") ? stageDescription(y, years) : "A closer view of your " + roadmapMode.toLowerCase(Locale.ROOT) + " actions.");
+            if (roadmapMode.equals("Year")) {
+                addText(yearCard, y == 1 ? "FOUNDATION  ·  CURRENT FOCUS" : "PLANNED MILESTONE", 9, y == 1 ? GREEN : PURPLE, 8, 0, 0, 2, true);
+                addTaskCheck(yearCard, "Study a core topic related to " + shortGoal(), "roadmap_y" + year + "_learn");
+                addTaskCheck(yearCard, "Complete one practical project or exercise", "roadmap_y" + year + "_build");
+                addTaskCheck(yearCard, "Ask a teacher, peer, or mentor for feedback", "roadmap_y" + year + "_feedback");
+                addTaskCheck(yearCard, "Review and adjust your plan this term", "roadmap_y" + year + "_review");
+            } else if (roadmapMode.equals("Semester")) {
+                addText(yearCard, "SEMESTER " + ((doneCount() % 2) + 1) + "  ·  IN PROGRESS", 9, GREEN, 8, 0, 0, 3, true);
+                addTaskCheck(yearCard, "Study core subjects and ask for feedback", "roadmap_sem_" + year);
+                addTaskCheck(yearCard, "Complete a practical project linked to your goal", "roadmap_project_" + year);
             } else if (roadmapMode.equals("Month")) {
-                addTaskCheck(card, "Choose one skill to practice this month", "roadmap_month_skill_" + y);
-                addTaskCheck(card, "Create one small piece of work and review it", "roadmap_month_review_" + y);
-            } else if (roadmapMode.equals("Today")) {
-                addTaskCheck(card, "Complete a 25-minute focused learning session", "roadmap_today_focus");
-                addTaskCheck(card, "Write one takeaway and one question", "roadmap_today_reflect");
+                addText(yearCard, "THIS MONTH  ·  CURRENT FOCUS", 9, GREEN, 8, 0, 0, 3, true);
+                addTaskCheck(yearCard, "Choose one skill to practice this month", "roadmap_month_skill_" + year);
+                addTaskCheck(yearCard, "Create one small piece of work and review it", "roadmap_month_review_" + year);
             } else {
-                addTaskCheck(card, "Study a core topic related to " + shortGoal(), "roadmap_y" + year + "_learn");
-                addTaskCheck(card, "Complete one practical project or exercise", "roadmap_y" + year + "_build");
-                addTaskCheck(card, "Ask a teacher, peer, or mentor for feedback", "roadmap_y" + year + "_feedback");
-                addTaskCheck(card, "Review and adjust your plan this term", "roadmap_y" + year + "_review");
+                addText(yearCard, "TODAY  ·  25 MIN FOCUS", 9, GREEN, 8, 0, 0, 3, true);
+                addTaskCheck(yearCard, "Complete one focused learning session", "roadmap_today_focus");
+                addTaskCheck(yearCard, "Write one takeaway and one question", "roadmap_today_reflect");
             }
         }
-        LinearLayout why = card(c, "Why this plan fits", "The plan uses your self-reported routine, learning styles, and timeline. It is a draft, not a guarantee.");
-        addText(why, "Routine: " + prefs.getString("routine", "not set") + " · travel " + prefs.getString("travelHours", "0") + " h/day", 11, MUTED, 5, 0, 0, 0);
+        LinearLayout why = card(c, "Why this plan fits", "The roadmap uses your stated routine, learning styles, goal, and timeline. It is a planning draft, not a guarantee.");
+        addText(why, "Routine: " + prefs.getString("routine", "not set") + "  ·  Travel: " + prefs.getString("travelHours", "0") + " h/day", 10, MUTED, 6, 0, 0, 0);
     }
 
     private String stageName(int y, int years) {
@@ -392,31 +488,62 @@ public class MainActivity extends Activity {
     }
 
     private void renderLearning(LinearLayout c) {
-        addHeading(c, "Learn in your own way", "Search a topic video, summarize captions, listen, and ask a question.");
-        LinearLayout video = card(c, "Find a learning video", "Search results are opened on YouTube; this preview does not rank videos.");
-        EditText topic = input(video, "Topic", "e.g. electric vehicle battery basics", "learningTopic", InputType.TYPE_CLASS_TEXT);
+        addHeading(c, "Learn it your way.", "A short lesson, a clear summary, and a mentor to ask.");
+        LinearLayout video = column();
+        video.setPadding(dp(16), dp(16), dp(16), dp(16));
+        video.setBackground(round(0xFF292E48, 20));
+        LinearLayout.LayoutParams videoLp = fullHeight(-2);
+        videoLp.setMargins(0, dp(5), 0, dp(8));
+        c.addView(video, videoLp);
+        addText(video, "TODAY'S TOPIC", 9, 0xFFB6B0FF, 0, 0, 0, 5, true);
+        EditText topic = input(video, "Topic", "e.g. orthographic projection", "learningTopic", InputType.TYPE_CLASS_TEXT);
+        topic.setBackground(round(0xFFFFFFFF, 10, 0xFF454B68));
+        addText(video, "Suggested lesson · Beginner friendly", 10, 0xFFD6D8E5, 7, 0, 0, 4);
         addButton(video, "Search YouTube lessons  ↗", true, () -> {
             String q = topic.getText().toString().trim();
             if (!q.isEmpty()) openUrl("https://www.youtube.com/results?search_query=" + Uri.encode(q + " explained lesson"));
             else toast("Enter a topic first.");
         });
-        LinearLayout transcriptCard = card(c, "Study summary", "Paste the video captions or notes. Automatic subtitle retrieval and AI summaries are not connected yet.");
-        EditText transcript = input(transcriptCard, "Captions / transcript", "Paste subtitles or notes here…", "transcript", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        TextView summary = text(prefs.getString("summary", "Your summary will appear here after you paste captions."), 12, MUTED, false);
-        summary.setPadding(0, dp(8), 0, dp(5)); transcriptCard.addView(summary);
+
+        LinearLayout tabs = row();
+        tabs.setPadding(dp(7), dp(4), dp(7), dp(4));
+        tabs.setBackground(round(Color.WHITE, 13, LINE));
+        c.addView(tabs, fullHeight(dp(40)));
+        String[] tabLabels = {"Video", "Summary", "Listen", "Ask AI"};
+        for (int i = 0; i < tabLabels.length; i++) {
+            TextView tab = text(tabLabels[i], 10, i == 1 ? PURPLE : MUTED, i == 1);
+            tab.setGravity(Gravity.CENTER);
+            if (i == 1) tab.setBackground(round(0xFFEFEDFF, 9));
+            tabs.addView(tab, new LinearLayout.LayoutParams(0, dp(31), 1));
+        }
+
+        LinearLayout transcriptCard = card(c, "A 2D view of a 3D object", "Paste a video's captions or your notes to create a simple study summary.");
+        addText(transcriptCard, "IN SIMPLE WORDS", 9, PURPLE, 5, 0, 0, 3, true);
+        EditText transcript = input(transcriptCard, "Video captions / notes", "Paste subtitles or notes here…", "transcript", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        TextView summary = text(prefs.getString("summary", "Front, top and side views explain an object clearly. Each view keeps measurements in scale so another person can make the same part."), 12, MUTED, false);
+        summary.setLineSpacing(dp(2), 1f);
+        summary.setPadding(0, dp(8), 0, dp(5));
+        transcriptCard.addView(summary);
+        addText(transcriptCard, "REAL-LIFE EXAMPLE", 9, PURPLE, 9, 0, 0, 3, true);
+        addText(transcriptCard, "Imagine drawing a car from the front, side and top — each view reveals a different detail.", 11, INK, 0, 0, 0, 2, true);
         addButton(transcriptCard, "Make a simple summary", false, () -> {
             String s = makeSummary(transcript.getText().toString());
             if (s.isEmpty()) { toast("Paste a few captions or notes first."); return; }
-            prefs.edit().putString("summary", s).apply(); summary.setText(s); summary.setTextColor(INK);
+            prefs.edit().putString("summary", s).apply();
+            summary.setText(s);
+            summary.setTextColor(INK);
         });
         addButton(transcriptCard, "Listen to summary  ▶", true, () -> {
             String s = prefs.getString("summary", "");
-            if (s.isEmpty()) toast("Create a summary first."); else if (tts != null) tts.speak(s, TextToSpeech.QUEUE_FLUSH, null, "mentorhub-summary");
+            if (s.isEmpty()) toast("Create a summary first.");
+            else if (tts != null) tts.speak(s, TextToSpeech.QUEUE_FLUSH, null, "mentorhub-summary");
         });
-        LinearLayout chat = card(c, "Ask your learning companion", "Demo answers use your hobbies to make a familiar comparison; connect an AI service for open-ended tutoring.");
+
+        LinearLayout chat = card(c, "Ask your AI mentor", "Your interests help make explanations familiar. This preview uses a local sample response.");
         EditText question = input(chat, "Your question", "What part feels unclear?", "", InputType.TYPE_CLASS_TEXT);
-        TextView answer = text("Your interest: " + firstInterest(), 11, MUTED, false);
-        answer.setPadding(0, dp(7), 0, dp(3)); chat.addView(answer);
+        TextView answer = text("Try asking for an example connected to " + firstInterest() + ".", 11, MUTED, false);
+        answer.setPadding(0, dp(7), 0, dp(3));
+        chat.addView(answer);
         addButton(chat, "Explain simply", true, () -> answer.setText(localExplanation(question.getText().toString())));
     }
 
@@ -639,8 +766,8 @@ public class MainActivity extends Activity {
     private LinearLayout card(LinearLayout parent, String title, String subtitle) {
         LinearLayout box = column();
         box.setPadding(dp(15), dp(14), dp(15), dp(14));
-        box.setBackground(round(Color.WHITE, 17, LINE));
-        box.setElevation(dp(2));
+        box.setBackground(round(Color.WHITE, 19, LINE));
+        box.setElevation(0);
         LinearLayout.LayoutParams lp = fullHeight(-2);
         lp.setMargins(0, dp(6), 0, dp(7)); parent.addView(box, lp);
         if (title != null && !title.isEmpty()) addText(box, title, 14, INK, 0, 0, 0, subtitle == null ? 0 : 4, true);
@@ -697,10 +824,12 @@ public class MainActivity extends Activity {
         b.setText(label);
         b.setAllCaps(false);
         b.setTextSize(11);
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
         b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         b.setTextColor(primary ? Color.WHITE : PURPLE);
         b.setPadding(dp(10), 0, dp(10), 0);
-        b.setBackground(round(primary ? PURPLE : Color.WHITE, 11, primary ? PURPLE : LINE));
+        b.setBackground(round(primary ? PURPLE : Color.WHITE, 15, primary ? PURPLE : LINE));
         return b;
     }
 
